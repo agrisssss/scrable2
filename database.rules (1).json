@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "games": {
+      "$game": {
+        ".read": "auth != null && (!data.exists() || !data.child('p1').exists() || data.child('p0/uid').val() === auth.uid || data.child('p1/uid').val() === auth.uid)",
+        ".write": "auth != null && newData.exists() && ((!data.exists() && newData.child('p0/uid').val() === auth.uid && !newData.child('p1').exists()) || (data.exists() && newData.child('p0/uid').val() === data.child('p0/uid').val() && ((!data.child('p1').exists() && newData.child('p1/uid').val() === auth.uid && data.child('p0/uid').val() !== auth.uid) || (data.child('p1').exists() && newData.child('p1/uid').val() === data.child('p1/uid').val() && ((data.child('turn').val() === 0 && data.child('p0/uid').val() === auth.uid) || (data.child('turn').val() === 1 && data.child('p1/uid').val() === auth.uid))))))",
+        ".validate": "newData.hasChildren(['p0','turn','rev']) && newData.child('turn').isNumber() && newData.child('rev').isNumber()"
+      }
+    }
+  }
+}
