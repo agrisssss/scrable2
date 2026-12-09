@@ -1,8 +1,0 @@
-// Latvian Hunspell dictionary (LGPL-2.1); nspell (MIT).
-let spell, loading;
-export const normalizeWord=w=>String(w).trim().normalize('NFC').toLocaleLowerCase('lv');
-async function text(url){const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.text()}
-async function data(file){let errors=[];for(const base of ['./dictionary/','https://cdn.jsdelivr.net/npm/dictionary-lv@2.0.0/','https://unpkg.com/dictionary-lv@2.0.0/']){try{let t=await text(base+file);if(t.startsWith('<')||t.length<1000)throw Error('Nederīgs fails');return t}catch(e){errors.push(e.message)}}throw Error(file+': '+errors.join('; '))}
-async function engine(){for(const url of ['https://cdn.jsdelivr.net/npm/nspell@2.1.5/+esm','https://esm.sh/nspell@2.1.5?bundle']){try{const m=await import(url);if(typeof m.default==='function')return m.default}catch(e){console.warn(url,e)}}throw Error('nspell bibliotēka nav pieejama')}
-export function loadDictionary(){if(spell)return Promise.resolve();if(!loading)loading=(async()=>{const [NSpell,aff,dic]=await Promise.all([engine(),data('index.aff'),data('index.dic')]);const e=NSpell(aff,dic);if(!e.correct('māja')||e.correct('zzzzzzzzzz'))throw Error('Vārdnīcas pašpārbaude neizdevās');spell=e})().catch(e=>{loading=null;throw e});return loading}
-export function checkWord(input){if(!spell)throw Error('Vārdnīca nav ielādēta.');const w=normalizeWord(input);if(!/^[aābcčdeēfgģhiījkķlļmnņoprsštuūvzž]{2,15}$/u.test(w))return 'blocked';if(spell.correct(w))return 'valid';const title=w[0].toLocaleUpperCase('lv')+w.slice(1);if(spell.correct(title)||spell.correct(w.toLocaleUpperCase('lv')))return 'blocked';return 'unknown'}
