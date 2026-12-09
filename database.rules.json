@@ -23,7 +23,7 @@
       ".read": "auth != null",
       "$uid": {
         ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'google.com' && newData.exists()",
-        ".validate": "newData.hasChildren(['name','favorite']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 30 && newData.child('favorite').isString() && newData.child('favorite').val().length <= 40",
+        ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 30 && (!newData.child('favorite').exists() || (newData.child('favorite').isString() && newData.child('favorite').val().length <= 40))",
         "name": {},
         "favorite": {},
         "$other": {
@@ -94,6 +94,15 @@
         ".read": "auth != null && (!data.exists() || !data.child('p1').exists() || data.child('p0/uid').val() === auth.uid || data.child('p1/uid').val() === auth.uid)",
         ".write": "auth != null && newData.exists() && ((!data.exists() && newData.child('p0/uid').val() === auth.uid && !newData.child('p1').exists()) || (data.exists() && newData.child('p0/uid').val() === data.child('p0/uid').val() && ((!data.child('p1').exists() && newData.child('p1/uid').val() === auth.uid && data.child('p0/uid').val() !== auth.uid) || (data.child('p1').exists() && newData.child('p1/uid').val() === data.child('p1/uid').val() && ((data.child('turn').val() === 0 && data.child('p0/uid').val() === auth.uid) || (data.child('turn').val() === 1 && data.child('p1/uid').val() === auth.uid))))))",
         ".validate": "newData.hasChildren(['p0','turn','rev']) && newData.child('turn').isNumber() && newData.child('rev').isNumber()"
+      }
+    },
+    "myGames": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$game": {
+          ".write": "auth != null && auth.uid === $uid && newData.val() === true && (root.child('gamesV3').child($game).child('p0/uid').val() === auth.uid || root.child('gamesV3').child($game).child('p1/uid').val() === auth.uid || root.child('gamesV3').child($game).child('p2/uid').val() === auth.uid || root.child('gamesV3').child($game).child('p3/uid').val() === auth.uid)",
+          ".validate": "newData.val() === true"
+        }
       }
     }
   }
