@@ -1,5 +1,94 @@
 {
   "rules": {
+    "gamesV3": {
+      "$game": {
+        ".read": "auth != null && (!data.exists() || (data.child('started').val() === false && data.child('n').val() < 4) || (data.child('p0/uid').val() === auth.uid || data.child('p1/uid').val() === auth.uid || data.child('p2/uid').val() === auth.uid || data.child('p3/uid').val() === auth.uid))",
+        ".write": "auth != null && newData.exists() && ((!data.exists() && newData.child('n').val() === 1 && newData.child('rev').val() === 0 && newData.child('started').val() === false && newData.child('p0/uid').val() === auth.uid && newData.child('p0/google').val() === (auth.token.firebase.sign_in_provider === 'google.com')) || (data.exists() && data.child('ended').val() !== true && (!data.child('p0').exists() || (data.child('p0/uid').val() === newData.child('p0/uid').val() && data.child('p0/google').val() === newData.child('p0/google').val() && data.child('p0/name').val() === newData.child('p0/name').val())) && (!data.child('p1').exists() || (data.child('p1/uid').val() === newData.child('p1/uid').val() && data.child('p1/google').val() === newData.child('p1/google').val() && data.child('p1/name').val() === newData.child('p1/name').val())) && (!data.child('p2').exists() || (data.child('p2/uid').val() === newData.child('p2/uid').val() && data.child('p2/google').val() === newData.child('p2/google').val() && data.child('p2/name').val() === newData.child('p2/name').val())) && (!data.child('p3').exists() || (data.child('p3/uid').val() === newData.child('p3/uid').val() && data.child('p3/google').val() === newData.child('p3/google').val() && data.child('p3/name').val() === newData.child('p3/name').val())) && newData.child('rev').val() === data.child('rev').val() + 1 && ((data.child('started').val() === false && newData.child('started').val() === false && !(data.child('p0/uid').val() === auth.uid || data.child('p1/uid').val() === auth.uid || data.child('p2/uid').val() === auth.uid || data.child('p3/uid').val() === auth.uid) && ((data.child('n').val() === 1 && newData.child('p1/uid').val() === auth.uid && newData.child('p1/google').val() === (auth.token.firebase.sign_in_provider === 'google.com') && newData.child('n').val() === 2) || (data.child('n').val() === 2 && newData.child('p2/uid').val() === auth.uid && newData.child('p2/google').val() === (auth.token.firebase.sign_in_provider === 'google.com') && newData.child('n').val() === 3) || (data.child('n').val() === 3 && newData.child('p3/uid').val() === auth.uid && newData.child('p3/google').val() === (auth.token.firebase.sign_in_provider === 'google.com') && newData.child('n').val() === 4))) || (data.child('started').val() === false && newData.child('started').val() === true && data.child('p0/uid').val() === auth.uid && data.child('n').val() >= 2 && newData.child('n').val() === data.child('n').val()) || (data.child('started').val() === true && newData.child('started').val() === true && newData.child('n').val() === data.child('n').val() && ((data.child('turn').val() === 0 && data.child('p0/uid').val() === auth.uid) || (data.child('turn').val() === 1 && data.child('p1/uid').val() === auth.uid) || (data.child('turn').val() === 2 && data.child('p2/uid').val() === auth.uid) || (data.child('turn').val() === 3 && data.child('p3/uid').val() === auth.uid))))))",
+        ".validate": "newData.hasChildren(['p0','n','started','turn','rev']) && newData.child('n').isNumber() && newData.child('n').val() >= 1 && newData.child('n').val() <= 4 && newData.child('started').isBoolean() && newData.child('rev').isNumber() && newData.child('turn').isNumber() && newData.child('turn').val() >= 0 && newData.child('turn').val() < newData.child('n').val() && ((newData.child('n').val() > 0 && newData.child('p0').hasChildren(['uid','name','score','google'])) || (newData.child('n').val() <= 0 && !newData.child('p0').exists())) && ((newData.child('n').val() > 1 && newData.child('p1').hasChildren(['uid','name','score','google'])) || (newData.child('n').val() <= 1 && !newData.child('p1').exists())) && ((newData.child('n').val() > 2 && newData.child('p2').hasChildren(['uid','name','score','google'])) || (newData.child('n').val() <= 2 && !newData.child('p2').exists())) && ((newData.child('n').val() > 3 && newData.child('p3').hasChildren(['uid','name','score','google'])) || (newData.child('n').val() <= 3 && !newData.child('p3').exists()))",
+        "p0": {
+          ".validate": "newData.hasChildren(['uid','name','score','google']) && newData.child('uid').isString() && newData.child('name').isString() && newData.child('name').val().length <= 30 && newData.child('score').isNumber() && newData.child('google').isBoolean()"
+        },
+        "p1": {
+          ".validate": "newData.hasChildren(['uid','name','score','google']) && newData.child('uid').isString() && newData.child('name').isString() && newData.child('name').val().length <= 30 && newData.child('score').isNumber() && newData.child('google').isBoolean()"
+        },
+        "p2": {
+          ".validate": "newData.hasChildren(['uid','name','score','google']) && newData.child('uid').isString() && newData.child('name').isString() && newData.child('name').val().length <= 30 && newData.child('score').isNumber() && newData.child('google').isBoolean()"
+        },
+        "p3": {
+          ".validate": "newData.hasChildren(['uid','name','score','google']) && newData.child('uid').isString() && newData.child('name').isString() && newData.child('name').val().length <= 30 && newData.child('score').isNumber() && newData.child('google').isBoolean()"
+        }
+      }
+    },
+    "profiles": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'google.com' && newData.exists()",
+        ".validate": "newData.hasChildren(['name','favorite']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 30 && newData.child('favorite').isString() && newData.child('favorite').val().length <= 40",
+        "name": {},
+        "favorite": {},
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "results": {
+      ".read": "auth != null",
+      "$game": {
+        ".write": "auth != null && !data.exists() && newData.exists() && root.child('gamesV3').child($game).child('ended').val() === true && (root.child('gamesV3').child($game).child('p0/uid').val() === auth.uid || root.child('gamesV3').child($game).child('p1/uid').val() === auth.uid || root.child('gamesV3').child($game).child('p2/uid').val() === auth.uid || root.child('gamesV3').child($game).child('p3/uid').val() === auth.uid)",
+        ".validate": "((root.child('gamesV3').child($game).child('p0/google').val() === true && newData.child('p0').hasChildren(['uid','score']) && newData.child('p0/uid').val() === root.child('gamesV3').child($game).child('p0/uid').val() && newData.child('p0/score').val() === root.child('gamesV3').child($game).child('p0/score').val()) || (root.child('gamesV3').child($game).child('p0/google').val() !== true && !newData.child('p0').exists())) && ((root.child('gamesV3').child($game).child('p1/google').val() === true && newData.child('p1').hasChildren(['uid','score']) && newData.child('p1/uid').val() === root.child('gamesV3').child($game).child('p1/uid').val() && newData.child('p1/score').val() === root.child('gamesV3').child($game).child('p1/score').val()) || (root.child('gamesV3').child($game).child('p1/google').val() !== true && !newData.child('p1').exists())) && ((root.child('gamesV3').child($game).child('p2/google').val() === true && newData.child('p2').hasChildren(['uid','score']) && newData.child('p2/uid').val() === root.child('gamesV3').child($game).child('p2/uid').val() && newData.child('p2/score').val() === root.child('gamesV3').child($game).child('p2/score').val()) || (root.child('gamesV3').child($game).child('p2/google').val() !== true && !newData.child('p2').exists())) && ((root.child('gamesV3').child($game).child('p3/google').val() === true && newData.child('p3').hasChildren(['uid','score']) && newData.child('p3/uid').val() === root.child('gamesV3').child($game).child('p3/uid').val() && newData.child('p3/score').val() === root.child('gamesV3').child($game).child('p3/score').val()) || (root.child('gamesV3').child($game).child('p3/google').val() !== true && !newData.child('p3').exists()))",
+        "p0": {
+          ".validate": "newData.hasChildren(['uid','score'])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "score": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "p1": {
+          ".validate": "newData.hasChildren(['uid','score'])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "score": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "p2": {
+          ".validate": "newData.hasChildren(['uid','score'])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "score": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "p3": {
+          ".validate": "newData.hasChildren(['uid','score'])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "score": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
     "games": {
       "$game": {
         ".read": "auth != null && (!data.exists() || !data.child('p1').exists() || data.child('p0/uid').val() === auth.uid || data.child('p1/uid').val() === auth.uid)",
